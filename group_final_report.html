@@ -8072,18 +8072,10 @@ The data are therefore <strong>observational</strong>: customers were not random
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="Response-variable-and-key-covariates">Response variable and key covariates<a class="anchor-link" href="#Response-variable-and-key-covariates">¶</a></h3><p>The binary response is <strong><code>Response</code></strong> (1 = accepted the offer in the last campaign, 0 = otherwise), already coded 0/1 for <code>glm(family = binomial)</code>.
-We expect the most important covariates to be:</p>
-<ul>
-<li><strong>past campaign acceptances</strong> (<code>AcceptedCmp1</code>–<code>AcceptedCmp5</code>): earlier responders are likely to respond again;</li>
-<li><strong><code>Recency</code></strong>: recent buyers are more engaged;</li>
-<li><strong><code>Income</code></strong> and <strong>total spending</strong>: customers with more money, who already spend more, are better targets;</li>
-<li><strong><code>NumCatalogPurchases</code></strong>: catalogue buyers are used to direct marketing;</li>
-<li><strong>children at home</strong> (<code>Kidhome</code>, <code>Teenhome</code>), which change household budgets.</li>
-</ul>
-<p>We create <strong>total spending</strong> (the sum of the six <code>Mnt*</code> variables) because these variables are strongly correlated and including them all could cause multicollinearity.</p>
-<h3 id="Role-of-the-other-variables">Role of the other variables<a class="anchor-link" href="#Role-of-the-other-variables">¶</a></h3><p><strong>Age</strong> (from <code>Year_Birth</code>), <strong><code>Education</code></strong> and <strong><code>Marital_Status</code></strong> act as <strong>demographic controls</strong>.
-Secondary covariates are <code>NumDealsPurchases</code>, <code>NumWebPurchases</code>, <code>NumStorePurchases</code>, <code>NumWebVisitsMonth</code> and length of membership (from <code>Dt_Customer</code>).
-<strong><code>ID</code></strong> and the constant columns <strong><code>Z_CostContact</code></strong> and <strong><code>Z_Revenue</code></strong> carry no information and are not used.</p>
+We expect the key covariates to be past campaign acceptances (<code>AcceptedCmp1</code>–<code>AcceptedCmp5</code>), since earlier responders are likely to respond again; <code>Recency</code>, since recent buyers are more engaged; <code>Income</code> and total spending; <code>NumCatalogPurchases</code>, since catalogue buyers are used to direct marketing; and children at home (<code>Kidhome</code>, <code>Teenhome</code>).
+Age (from <code>Year_Birth</code>), <code>Education</code> and <code>Marital_Status</code> act as demographic controls; the other purchase-channel counts, <code>NumWebVisitsMonth</code> and membership length (from <code>Dt_Customer</code>) are secondary covariates.</p>
+<p>We create <strong>total spending</strong> (the sum of the six <code>Mnt*</code> variables) because these variables are strongly correlated and including them all could cause multicollinearity.
+<code>ID</code> and the constant columns <code>Z_CostContact</code> and <code>Z_Revenue</code> carry no information and are not used.</p>
 </div>
 </div>
 </div>
@@ -8298,21 +8290,14 @@ Before cleaning, we look at the values that seem implausible.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>These checks show several problems:</p>
-<ul>
-<li><strong><code>Marital_Status</code></strong> contains <code>"Alone"</code> (same as <code>"Single"</code>), plus <code>"Absurd"</code> and <code>"YOLO"</code>, which are invalid (2 customers each).</li>
-<li><strong><code>Year_Birth</code></strong> has three values (1893, 1899, 1900) implying ages over 110, which we treat as data-entry errors.</li>
-<li><strong><code>Income</code></strong> has one value of 666,666, far above the next highest (about 162,000), which we treat as an error.</li>
-<li><strong><code>Z_CostContact</code></strong> and <strong><code>Z_Revenue</code></strong> are constant.</li>
-<li><strong><code>Dt_Customer</code></strong> is stored as text in dd-mm-yyyy format.</li>
-</ul>
-<p>Our cleaning steps are:</p>
+<p>These checks show several problems, which we fix as follows:</p>
 <ol>
-<li>Parse <code>Dt_Customer</code> as a date.</li>
-<li>Recode <code>"Alone"</code> as <code>"Single"</code>, and remove the 4 customers with an invalid marital status.</li>
-<li>Remove the 3 implausible birth years and the 666,666 income, keeping customers with a <em>missing</em> income for now.</li>
+<li><strong><code>Marital_Status</code></strong>: recode <code>"Alone"</code> as <code>"Single"</code>, and remove the 4 customers coded <code>"Absurd"</code> or <code>"YOLO"</code>.</li>
+<li><strong><code>Year_Birth</code></strong>: remove three values (1893, 1899, 1900) implying ages over 110, which we treat as data-entry errors.</li>
+<li><strong><code>Income</code></strong>: remove one value of 666,666 (the next highest is about 162,000), keeping customers with a <em>missing</em> income for now.</li>
+<li><strong><code>Z_CostContact</code></strong> and <strong><code>Z_Revenue</code></strong> are constant, so we drop them.</li>
+<li><strong><code>Dt_Customer</code></strong> is text in dd-mm-yyyy format, so we parse it as a date.</li>
 <li>Convert <code>Education</code> and <code>Marital_Status</code> to factors, ordering <code>Education</code> from lowest to highest ("2n Cycle" is a master's-level degree, so it sits next to Master).</li>
-<li>Drop the two constant <code>Z_</code> columns.</li>
 <li>Create <code>Age</code> (in 2014), <code>Customer_Days</code> (days enrolled), <code>Total_Spent</code> (sum of the six <code>Mnt*</code> variables) and <code>Prev_Accepted</code> (number of the five earlier campaigns accepted).</li>
 </ol>
 </div>
@@ -8580,9 +8565,9 @@ For each one we report the share of its most and least common category.</p>
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>There is clear class imbalance in several variables:</p>
 <ul>
-<li><strong><code>Response</code></strong> is imbalanced: only about <strong>15%</strong> of customers accepted the last campaign. That still leaves over 330 acceptances, enough to fit a logistic regression, but most predicted probabilities will be low. Overall accuracy would be misleading, because predicting "no" for everyone is already about 85% accurate.</li>
-<li><strong><code>Complain</code></strong> (about 99% "0") and <strong><code>AcceptedCmp2</code></strong> (about 99% "0") are extremely imbalanced. With so few customers in the "1" group, their coefficients would be estimated very imprecisely.</li>
-<li>Among the multi-level variables, the <strong>"Basic" education</strong> level, the <strong>"Widow" marital status</strong>, and <strong>2 children/teenagers at home</strong> are rare categories (each under about 3.5%). We may need to merge them with a neighbouring level.</li>
+<li><strong><code>Response</code></strong>: only about <strong>15%</strong> of customers accepted the last campaign. The 332 acceptances are enough to fit a logistic regression, but overall accuracy would be misleading, because predicting "no" for everyone is already about 85% accurate.</li>
+<li><strong><code>Complain</code></strong> and <strong><code>AcceptedCmp2</code></strong> are about 99% "0", so their coefficients would be estimated very imprecisely.</li>
+<li><strong>"Basic" education</strong>, <strong>"Widow"</strong> and <strong>2 children/teenagers at home</strong> are rare categories (each under about 3.5%), so we may need to merge them with a neighbouring level.</li>
 </ul>
 </div>
 </div>
@@ -11503,7 +11488,7 @@ AiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAhlN4P8BhGRNDGyIkz0AAAAASUVORK5CYII=" width="840
 <li><strong>Recency.</strong> Within each colour, the acceptance rate tends to fall as the number of days since the last purchase grows. This is consistent with a negative coefficient for <code>Recency</code>.</li>
 <li><strong>Children at home.</strong> At the same level of past engagement and recency, customers with children or teenagers at home generally have lower acceptance rates. This suggests that household profile should be included as a covariate.</li>
 </ol>
-<p><strong>Caution.</strong> The point sizes show that some groups are small (for example, customers with children who accepted 2 or more campaigns), so their rates are noisy. The logistic regression will estimate these effects jointly and more precisely than these raw group rates can.</p>
+<p><strong>Caution.</strong> The point sizes show that some groups are small, so their rates are noisy; the logistic regression estimates these associations jointly and more precisely.</p>
 </div>
 </div>
 </div>
@@ -11528,7 +11513,7 @@ AiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAhlN4P8BhGRNDGyIkz0AAAAASUVORK5CYII=" width="840
 <h3 id="Proposed-Method">Proposed Method<a class="anchor-link" href="#Proposed-Method">¶</a></h3><p>We will use multiple logistic regression (<code>glm(family = binomial)</code>), with variables selected by stepwise AIC (<code>stepAIC()</code>) and a train/test split for post-selection inference.</p>
 <p>Logistic regression suits a binary response, whereas a linear model's fitted values can fall outside [0, 1]. It models the log-odds of acceptance as a linear function of the covariates, so each e^β is an odds ratio: the multiplicative change in the odds of accepting per one-unit increase in a covariate, holding the others constant. Wald tests and confidence intervals then tell us which associations are significant.</p>
 <p>Because there are many possible covariates, we start from a full model and let <code>stepAIC()</code> (<code>direction = "both"</code>) keep the subset with the lowest AIC, which balances fit against the number of parameters. We chose stepwise AIC over LASSO because it works directly with <code>glm()</code> and is simpler to interpret.</p>
-<p>To avoid exact collinearity, the candidate pool uses <code>Prev_Accepted</code> instead of the five <code>AcceptedCmp*</code> indicators and <code>Total_Spent</code> instead of the six <code>Mnt*</code> variables. The other candidates are <code>Recency</code>, <code>Income</code>, the four purchase-channel counts, <code>NumWebVisitsMonth</code>, <code>Kidhome</code>, <code>Teenhome</code>, <code>Age</code>, <code>Customer_Days</code>, <code>Complain</code>, <code>Education</code> and <code>Marital_Status</code>.</p>
+<p>To avoid exact collinearity, the candidate pool uses <code>Prev_Accepted</code> and <code>Total_Spent</code> instead of the <code>AcceptedCmp*</code> and <code>Mnt*</code> variables, plus all other covariates described in Section 3a.</p>
 <p>Selecting variables and computing p-values on the same data makes p-values too small and CIs too narrow (post-selection inference bias). So we will:</p>
 <ol>
 <li>Split the cleaned data (without the 24 customers missing <code>Income</code>) about 50/50 into training and test sets.</li>
@@ -11743,6 +11728,23 @@ AiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAhlN4P8BhGRNDGyIkz0AAAAASUVORK5CYII=" width="840
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b88ad98e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h4 id="Interpretation-of-the-fitted-model-(Table-1)">Interpretation of the fitted model (Table 1)<a class="anchor-link" href="#Interpretation-of-the-fitted-model-(Table-1)">¶</a></h4><p>At the 5% level, past campaign acceptances, recency, web, catalogue and store purchases, teenagers at home, years as a customer, being married or together (vs single) and having a PhD (vs Basic/Graduation) are significantly associated with accepting the last campaign; children at home, Divorced, Widow, 2n Cycle and Master are not.</p>
+<p>Holding the other selected variables constant:</p>
+<ul>
+<li><strong>Continuous:</strong> every 10 more days since the last purchase multiplies the odds of accepting by 0.72 (95% CI 0.66 to 0.79), about 28% lower odds. Each extra past campaign accepted multiplies the odds by about 5.2 (3.8 to 7.3), and each extra year as a customer by about 7.3 (4.6 to 11.8).</li>
+<li><strong>Categorical:</strong> married customers have about 0.29 times the odds of single customers (0.16 to 0.52), and PhD holders about 2.2 times the odds of customers with a Basic or Graduation education (1.26 to 3.85).</li>
+<li><strong>Purchase channels:</strong> unexpectedly, each extra store purchase lowers the odds by about 13%, while each extra web or catalogue purchase raises them by 11% to 13%. This suggests that customers who already buy through direct channels respond more to direct marketing.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1e0d9834">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -11795,6 +11797,17 @@ AiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAhlN4P8BhGRNDGyIkz0AAAAASUVORK5CYII=" width="840
 </tbody>
 </table>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=409833a9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>All GVIFs are below 1.7 (the largest is <code>Kidhome</code>, 1.65), so multicollinearity is not a concern in the final model.</p>
 </div>
 </div>
 </div>
@@ -15122,7 +15135,8 @@ hIAQEAJCQAgIASEgBISAEBACQkAICAEhIASEwHxD4H8BWwSrz9/42doAAAAASUVORK5CYII=" width=
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Why this plot is relevant:</strong> Our question asks which customer characteristics are associated with accepting the last campaign and how strong each association is. We chose a forest plot (each odds ratio drawn as a point with its 95% confidence interval) because our question is about inference, not prediction: plots such as an ROC curve or a confusion matrix measure predictive performance, while the forest plot shows the odds ratios and their uncertainty, which are our main results, and it is easier to read than the full table from Step 4. The forest plot answers both parts of our question at once: the position of each point shows the direction and size of the association, the width of the interval shows how precisely it is estimated, and the colour shows significance. The log scale makes an odds ratio of 2 and one of 0.5 look equally far from 1, so increases and decreases can be compared fairly. Splitting the plot into engagement and purchasing versus household and demographics matches the groups of covariates in our question.</p>
+<p><strong>Why this plot is relevant:</strong> Our question is about inference, not prediction, so instead of an ROC curve or confusion matrix we show the odds ratios and their uncertainty, which are our main results and are easier to read than Table 1. The position of each point shows the direction and size of an association, the interval width shows how precisely it is estimated, and the colour shows significance. The log scale makes odds ratios of 2 and 0.5 equally far from 1.</p>
+<p><strong>What the plot shows:</strong> The strongest associations are in engagement: past acceptances and years as a customer lie far to the right of 1, and recency lies to the left. Among household and demographic variables, teenagers at home and being married or together are clearly below 1. The non-significant categories, especially Widow, have wide intervals that cross 1 because few customers fall in them.</p>
 </div>
 </div>
 </div>
@@ -15133,7 +15147,7 @@ hIAQEAJCQAgIASEgBISAEBACQkAICAEhIASEwHxD4H8BWwSrz9/42doAAAAASUVORK5CYII=" width=
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4)-Discussion">4) Discussion<a class="anchor-link" href="#4)-Discussion">¶</a></h2><h3 id="Interpretation-of-Results">Interpretation of Results<a class="anchor-link" href="#Interpretation-of-Results">¶</a></h3><p>Holding the other selected variables constant, engagement shows clear positive associations: each extra past campaign accepted multiplies the odds of accepting by about 5.2 and each extra year as a customer by about 7.3, while every 10 more days since the last purchase lowers the odds by about 28%. Customers with teenagers at home and married or cohabiting customers have much lower odds of accepting than single customers, while PhD holders have about twice the odds of customers with a Basic or Graduation education. Unexpectedly, store purchases are negatively associated with acceptance while catalogue and web purchases are positively associated, which suggests customers who already buy through direct channels respond more to direct marketing. Because stepwise selection depends on the random split (a different split may select different variables) and the data are observational, these are associations rather than causal effects, and repeating the selection over several splits would show which variables are stable.</p>
+<h2 id="4)-Discussion">4) Discussion<a class="anchor-link" href="#4)-Discussion">¶</a></h2><h3 id="Summary-of-findings">Summary of findings<a class="anchor-link" href="#Summary-of-findings">¶</a></h3><p>Customers who accepted earlier campaigns, have been customers for longer, bought recently, and buy through the catalogue or web are more likely to accept the latest campaign, while customers with teenagers at home and married or cohabiting customers are less likely (Section 3d). As the EDA suggested, past acceptances and recency are among the strongest associations. However, <code>stepAIC()</code> did not select <code>Income</code> or total spending, possibly because they overlap with purchase counts and children at home. For the company, this suggests targeting recent, previously responsive catalogue and web buyers. Because stepwise selection depends on the random split and the data are observational, these are associations rather than causal effects.</p>
 </div>
 </div>
 </div>
@@ -15146,19 +15160,18 @@ hIAQEAJCQAgIASEgBISAEBACQkAICAEhIASEwHxD4H8BWwSrz9/42doAAAAASUVORK5CYII=" width=
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Assumptions</strong></p>
 <ol>
-<li><strong>Response distribution:</strong> Each <code>Response</code> is a Bernoulli outcome linked to the covariates through the logit link, which holds because the response is binary.</li>
-<li><strong>Independence:</strong> Each row is a different customer, so responses are plausibly independent, though members of the same household could be recorded separately, which we cannot check.</li>
+<li><strong>Response distribution:</strong> <code>Response</code> is binary, so a Bernoulli outcome with a logit link is appropriate.</li>
+<li><strong>Independence:</strong> Each row is a different customer, though members of the same household could be recorded separately, which we cannot check.</li>
 <li><strong>Linearity in the log-odds:</strong> Each numeric covariate should relate linearly to the log-odds. Skewed variables like <code>Income</code> and <code>Total_Spent</code> may break this.</li>
-<li><strong>Variance:</strong> Constant variance and normal errors are not required; the Bernoulli variance p(1 − p) is determined by the mean.</li>
-<li><strong>No severe multicollinearity:</strong> Income, spending and purchase counts are related. Using <code>Total_Spent</code> and <code>Prev_Accepted</code> removes exact collinearity, and all GVIFs in the final model are below 1.7.</li>
-<li><strong>Large enough sample and no perfect separation:</strong> Wald tests and CIs rely on large-sample approximations. Each half has about 1,100 customers and 165 acceptances, which should be enough, though rare categories may cause problems.</li>
+<li><strong>No severe multicollinearity:</strong> Using <code>Total_Spent</code> and <code>Prev_Accepted</code> removes exact collinearity, and all GVIFs in the final model are below 1.7 (Step 5).</li>
+<li><strong>Large enough sample and no perfect separation:</strong> Wald tests and CIs rely on large-sample approximations. The test set has about 1,100 customers and 166 acceptances, which should be enough, though rare categories may cause problems.</li>
 </ol>
 <p><strong>Limitations</strong></p>
 <ul>
 <li><strong>Imbalanced response and smaller sample:</strong> Only about 15% accepted, and only the test half is used for inference, so estimates are less precise.</li>
-<li><strong>Rare categories:</strong> <code>Complain</code> (~1%), Widow, and 2 kids/teens at home have very wide CIs.</li>
+<li><strong>Rare categories:</strong> Few customers are widowed, so the Widow odds ratio has a very wide CI (Figure 2).</li>
 <li><strong>Summary variables:</strong> <code>Prev_Accepted</code> weights every earlier campaign equally, and <code>Total_Spent</code> hides which product categories matter.</li>
-<li><strong>Stepwise selection:</strong> <code>stepAIC()</code> is greedy, may miss the best model, and its selection can change with a different split.</li>
+<li><strong>Stepwise selection:</strong> <code>stepAIC()</code> is greedy, may miss the best model, and its selection can change with a different split; repeating it over several splits would show which variables are stable.</li>
 <li><strong>Confounding:</strong> The data are observational; for example, past acceptances and spending may both reflect unmeasured brand interest or how the company chose whom to target.</li>
 <li><strong>Complete-case analysis:</strong> Dropping the 24 customers (1.1%) with missing <code>Income</code> assumes they are not systematically different.</li>
 <li><strong>Generalisability:</strong> The data come from one company (2012–2014), so results may not carry over to other companies or later campaigns.</li>
