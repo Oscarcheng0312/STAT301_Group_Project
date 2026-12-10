@@ -1,0 +1,100 @@
+# Recommendations for the final report
+
+Recommendations for `group_final_report.ipynb` (Group 14, STAT 301), based on the final report rubric. They are ordered by how many marks each one is likely to recover.
+
+The notebook currently looks like about 75/100 (likely range 72 to 80). The analysis is strong, and all 18 code cells run in order without errors. Following the first 5 recommendations could recover roughly 10 to 15 marks.
+
+Course policy allows AI only for debugging and improving wording, so the group needs to write any new interpretation and Discussion text.
+
+## High priority
+
+### 1. Cut the prose to under 2,000 words
+The written text is about 2,350 words, which is over the limit, and the next recommendations add more text. Aim to cut about 450 words. The easiest places to cut:
+- Cell 9, expected covariates list (148 words): keep only the covariates that matter for the model.
+- Cell 14, cleaning list (175 words): merge the list of problems with the list of fixes.
+- Cell 41, forest plot justification (176 words): about 70 words is enough.
+- Cell 30, methods paragraph (252 words): tighten the wording without dropping any steps.
+
+*Rubric: Writing, up to 2 marks.*
+
+### 2. Add a "d) Results" section and move the interpretation into it
+The fitted model is currently interpreted under Discussion, so the grader may find no interpretation under Results. Add a "d) Results" heading after the forest plot and give a representative interpretation of each kind of variable:
+- Continuous: Recency has an odds ratio of 0.72, so every 10 extra days since the last purchase is linked to about 28% lower odds of accepting, holding the other variables constant.
+- Categorical: Married vs Single has an odds ratio of 0.29.
+- Not significant: say that Kidhome is not significant.
+
+*Rubric: Results Reasoning, up to 4 marks.*
+
+### 3. Add a goodness-of-fit assessment
+The only model check is VIF, a measure of how much the predictors overlap. The Discussion lists "assess goodness of fit" as a future improvement, which tells the grader it wasn't done. Add a deviance (likelihood ratio) test against the null model, for example `anova(null_model, marketing_inference, test = "Chisq")`, then interpret both that test and the VIFs in Results.
+
+*Rubric: Results Reasoning ("careful model assessment"), up to 3 marks, and Methods Reasoning, up to 2 marks.*
+
+### 4. Correct the VIF statement
+Assumption 5 says "all VIFs in the final model are below 1.3", but Kidhome's GVIF is 1.65. Only the adjusted `GVIF^(1/(2*Df))` column stays below 1.3, so either quote that column or change the claim to "below 1.7".
+
+*Rubric: Results Reasoning and Discussion (incorrect statements).*
+
+### 5. Strengthen the Discussion
+- **Compare the results with what you expected.** The intro predicts that Income and total spending will matter, but `stepAIC()` dropped both, and the Discussion never mentions it. Suggest a reason, such as their overlap with purchase counts and children at home.
+- **State the practical implications.** Add 1 sentence on which customers the company should target.
+- **Justify each improvement.** Add one clause explaining why each proposed change would help.
+- **Tie future research to the findings.** Base each future question on a specific result.
+
+*Rubric: Discussion, up to 8 marks.*
+
+## Medium priority
+
+### 6. Strengthen the background in the Introduction
+The background describes the dataset but not the topic. Add 2 or 3 sentences on direct marketing and why response targeting matters. Also add 1 sentence on how the data were collected, since the Introduction criterion asks for it.
+
+*Rubric: Introduction, up to 3 marks.*
+
+### 7. Number and label figures and tables
+The assignment asks for numbered, labelled outputs. Add captions such as "Figure 1", "Figure 2" and "Table 1", and refer to them by number in the text.
+
+*Rubric: Results Viz and Tables, 1 mark.*
+
+### 8. Trim the printed tables in EDA
+The rubric penalizes unnecessary tables. Recommended trims:
+- Filter the missing-values table to rows that have missing values.
+- Drop the empty "more than 20% missing" table.
+- Don't print the 24-row `acceptance_rates` table.
+- Replace `head(marketing)`, which prints all 29 columns, with the variable table you already have.
+
+*Rubric: EDA Viz and Table, EDA Code and Data Code, about 3 marks combined.*
+
+### 9. Fix the collinearity wording
+Using the 6 `Mnt*` variables separately would not cause *exact* collinearity. That only happens if `Total_Spent` and all 6 are included together. Say "strong correlation", and either show a quick correlation check or reword the claim.
+
+*Rubric: Data Reasoning, 1 mark.*
+
+## Low priority
+
+### 10. Make the section headings consistent
+- Number the title page "1)".
+- Use the same heading level for "a)" and "b)". Right now "a)" is level 3 and "b)" is level 2.
+- Rename "Computational Code and Output" to "d) Results".
+- Change "6." to "6)".
+
+*Rubric: Mechanics, 1 mark.*
+
+### 11. Complete the title page
+Add a separate "Course: STAT 301" line, and update the date when you resubmit.
+
+*Rubric: Mechanics.*
+
+### 12. Clean up the code comments
+Remove leftover comments such as "Part 3c", "Part 4b" and "Adjust these numbers so the plot looks good in your desktop".
+
+*Rubric: EDA Code, Results Code.*
+
+### 13. Proofread the AI declaration
+"for some API for R, we are not familiar with it" reads awkwardly. Writing marks drop at 5 or more grammar or spelling errors.
+
+*Rubric: Writing.*
+
+### 14. Do a clean run before submitting
+Run Restart and Run All in a fresh JupyterHub kernel, then export the HTML again. If the Kaggle download link starts asking for a login, the notebook won't run for the grader.
+
+*Rubric: Mechanics, Data Code.*
